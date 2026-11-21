@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Eigene</item>
     </string-array>
+    <string name="auto_advance_label">Morgen anzeigen ab</string>
+    <string name="auto_advance_explanation">Wenn heute keine Meetings oder Termine mehr anstehen und diese Uhrzeit vorbei ist, wechselt das Widget automatisch zu morgen. In der Kopfzeile erscheint neben dem Datum ein Regenbogen-Symbol 🌈, damit du erkennst, dass du den morgigen Tag siehst.</string>
+    <string name="auto_advance_switch">Automatisch zu morgen wechseln</string>
 </resources>

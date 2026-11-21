@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Özel</item>
     </string-array>
+    <string name="auto_advance_label">Yarını şu saatten sonra göster</string>
+    <string name="auto_advance_explanation">Bugün için başka toplantı veya etkinlik kalmadığında ve bu saat geçtiğinde widget otomatik olarak yarını göstermeye geçer. Yarına baktığınızı anlamanız için başlıkta tarihin yanında bir gökkuşağı simgesi 🌈 görünür.</string>
+    <string name="auto_advance_switch">Otomatik olarak yarına geç</string>
 </resources>

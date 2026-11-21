@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>自定义</item>
     </string-array>
+    <string name="auto_advance_label">此时间后显示明天</string>
+    <string name="auto_advance_explanation">当今天已没有剩余的会议或日程，并且已过此时间时，小部件会自动切换为显示明天。标题中的日期旁会出现彩虹图标 🌈，让你知道当前显示的是明天。</string>
+    <string name="auto_advance_switch">自动切换到明天</string>
 </resources>

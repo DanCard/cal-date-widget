@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Aangepast</item>
     </string-array>
+    <string name="auto_advance_label">Morgen tonen na</string>
+    <string name="auto_advance_explanation">Als er vandaag geen vergaderingen of afspraken meer zijn en dit tijdstip voorbij is, schakelt de widget automatisch over naar morgen. Naast de datum in de koptekst verschijnt een regenboogpictogram 🌈, zodat je ziet dat je naar morgen kijkt.</string>
+    <string name="auto_advance_switch">Automatisch naar morgen</string>
 </resources>

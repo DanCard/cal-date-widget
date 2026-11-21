@@ -117,4 +117,47 @@ class CalendarImageGeneratorTomorrowIndicatorRobolectricTest {
         assertTrue("Should return true, indicating it fit after scaling", drawn)
         assertEquals("Original paint should not be mutated", originalTextSize, paint.textSize, 0.001f)
     }
+
+    private fun paintBundle(): WidgetRenderingHelper.PaintBundle =
+        WidgetRenderingHelper.createPaints(PrefsManager.WidgetSettings())
+
+    private val tomorrowStart = java.util.Calendar.getInstance().apply {
+        set(2026, java.util.Calendar.NOVEMBER, 19, 0, 0, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    @Test
+    fun `fitHeaderWithTomorrowIndicator returns null when column cannot hold indicator`() {
+        assertNull(DailyWidgetRenderer.fitHeaderWithTomorrowIndicator("Thu 19", 5f, createHeaderPaint()))
+    }
+
+    @Test
+    fun `tomorrowIndicatorFitsAdvancedLayout is true for a normal single-column daily widget`() {
+        assertTrue(
+            DailyWidgetRenderer.tomorrowIndicatorFitsAdvancedLayout(
+                paintBundle(), widthPx = 500, tomorrowStart = tomorrowStart,
+                advancedEvents = emptyList(), firstRowDays = 1
+            )
+        )
+    }
+
+    @Test
+    fun `tomorrowIndicatorFitsAdvancedLayout is false when column 0 is too narrow`() {
+        assertFalse(
+            DailyWidgetRenderer.tomorrowIndicatorFitsAdvancedLayout(
+                paintBundle(), widthPx = 5, tomorrowStart = tomorrowStart,
+                advancedEvents = emptyList(), firstRowDays = 1
+            )
+        )
+    }
+
+    @Test
+    fun `tomorrowIndicatorFitsAdvancedLayout is false with no columns`() {
+        assertFalse(
+            DailyWidgetRenderer.tomorrowIndicatorFitsAdvancedLayout(
+                paintBundle(), widthPx = 500, tomorrowStart = tomorrowStart,
+                advancedEvents = emptyList(), firstRowDays = 0
+            )
+        )
+    }
 }

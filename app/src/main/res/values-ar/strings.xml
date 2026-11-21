@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>مخصص</item>
     </string-array>
+    <string name="auto_advance_label">عرض الغد بعد</string>
+    <string name="auto_advance_explanation">عندما لا تتبقى اجتماعات أو أحداث لليوم ويكون الوقت قد تجاوز هذا الموعد، ينتقل الويدجت تلقائيًا لعرض الغد. وتظهر أيقونة قوس قزح 🌈 في العنوان بجانب التاريخ لتعرف أنك تنظر إلى الغد.</string>
+    <string name="auto_advance_switch">الانتقال التلقائي إلى الغد</string>
 </resources>

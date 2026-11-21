@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Personalizzato</item>
     </string-array>
+    <string name="auto_advance_label">Mostra domani dopo le</string>
+    <string name="auto_advance_explanation">Quando oggi non restano più riunioni o eventi ed è passata quest\'ora, il widget passa automaticamente a domani. Accanto alla data nell\'intestazione compare un\'icona arcobaleno 🌈, così sai che stai guardando domani.</string>
+    <string name="auto_advance_switch">Passa automaticamente a domani</string>
 </resources>

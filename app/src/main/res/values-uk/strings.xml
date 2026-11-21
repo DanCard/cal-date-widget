@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Власний</item>
     </string-array>
+    <string name="auto_advance_label">Показувати завтра після</string>
+    <string name="auto_advance_explanation">Коли на сьогодні не залишилося зустрічей чи подій і цей час уже минув, віджет автоматично перемикається на завтра. У заголовку поруч із датою з\'являється значок веселки 🌈, щоб було видно, що показано завтрашній день.</string>
+    <string name="auto_advance_switch">Автоматично перемикати на завтра</string>
 </resources>

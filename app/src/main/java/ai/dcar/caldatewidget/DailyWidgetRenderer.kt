@@ -77,7 +77,7 @@ object DailyWidgetRenderer {
             var startMillis = todayStart
             var events: List<CalendarEvent>
 
-            if (DailyDisplayLogic.canAutoAdvanceToday(
+            if (settings.dailyAutoAdvanceEnabled && DailyDisplayLogic.canAutoAdvanceToday(
                     todayEvents,
                     autoAdvanceNow,
                     settings.dailyAutoAdvanceCutoffMinuteOfDay
@@ -87,13 +87,21 @@ object DailyWidgetRenderer {
                 val advancedEvents = WidgetColumnRenderer.fetchAndFilterEvents(
                     context, settings, tomorrowStart, grid.days
                 )
-                if (DailyDisplayLogic.shouldAutoAdvance(
-                        todayEvents,
-                        advancedEvents,
-                        autoAdvanceNow,
-                        settings.dailyAutoAdvanceCutoffMinuteOfDay
-                    )
-                ) {
+                val wantsAdvance = DailyDisplayLogic.shouldAutoAdvance(
+                    todayEvents,
+                    advancedEvents,
+                    autoAdvanceNow,
+                    settings.dailyAutoAdvanceCutoffMinuteOfDay
+                )
+                // Advancing without the 🌈 indicator shows tomorrow's date with no cue, which reads
+                // as "the date is wrong". Only advance when the indicator will actually be drawn.
+                val indicatorFits = wantsAdvance && tomorrowIndicatorFitsAdvancedLayout(
+                    paints, size.widthPx, tomorrowStart, advancedEvents, minOf(grid.cols, grid.days)
+                )
+                if (wantsAdvance && !indicatorFits) {
+                    Log.d(TAG, "Not auto-advancing: no room for the tomorrow indicator in column 0.")
+                }
+                if (indicatorFits) {
                     startCalendar.add(Calendar.DAY_OF_YEAR, 1)
                     didAutoAdvance = true
                     startMillis = tomorrowStart
@@ -103,7 +111,9 @@ object DailyWidgetRenderer {
                     events = WidgetColumnRenderer.fetchAndFilterEvents(
                         context, settings, todayStart, grid.days
                     )
-                    Log.d(TAG, "Not auto-advancing because advancing results in an empty calendar.")
+                    if (!wantsAdvance) {
+                        Log.d(TAG, "Not auto-advancing because advancing results in an empty calendar.")
+                    }
                 }
             } else {
                 events = WidgetColumnRenderer.fetchAndFilterEvents(
@@ -229,15 +239,58 @@ object DailyWidgetRenderer {
         return didAutoAdvance && currentColumn == 0
     }
 
+    /**
+     * Predicts, before committing to auto-advance, whether column 0 of the advanced layout will
+     * have room for the tomorrow indicator. Mirrors the width/paint computation that
+     * [draw] → [WidgetColumnRenderer.renderDayColumns] → [drawDayHeader] will use for that column:
+     * same weights (advanced start → todayIndex 0), same header text size (column 0 is tomorrow,
+     * so isToday = false), same "EEE d" day name.
+     */
     @VisibleForTesting
-    internal fun drawHeaderWithTomorrowIndicator(
-        canvas: Canvas,
+    internal fun tomorrowIndicatorFitsAdvancedLayout(
+        paints: WidgetRenderingHelper.PaintBundle,
+        widthPx: Int,
+        tomorrowStart: Long,
+        advancedEvents: List<CalendarEvent>,
+        firstRowDays: Int
+    ): Boolean {
+        if (firstRowDays <= 0) return false
+        val rowDayMillisList = (0 until firstRowDays).map { WeeklyDisplayLogic.addDays(tomorrowStart, it) }
+        val weights = WidgetColumnRenderer.computeAdjustedWeights(
+            advancedEvents,
+            DailyDisplayLogic.getColumnWeights(0, firstRowDays),
+            rowDayMillisList
+        )
+        val totalWeight = weights.sum()
+        if (totalWeight <= 0f) return false
+        val colWidth = widthPx * (weights[0] / totalWeight)
+
+        val headerPaint = Paint(paints.dayHeaderPaint).apply {
+            textSize = DailyDisplayLogic.getHeaderTextSize(colWidth, isToday = false)
+            isFakeBoldText = false
+        }
+        val dayName = SimpleDateFormat("EEE d", Locale.getDefault()).format(tomorrowStart)
+        return fitHeaderWithTomorrowIndicator(dayName, colWidth, headerPaint) != null
+    }
+
+    /** Result of fitting "day name + 🌈" into a column: the (possibly shrunk) paint and layout. */
+    internal data class TomorrowIndicatorFit(
+        val paint: Paint,
+        val dayNameWidth: Float,
+        val layout: TomorrowIndicatorHeaderLayout
+    )
+
+    /**
+     * Shrinks the header until the day name and the indicator fit side by side, or returns null
+     * when they can't. Measurement only — no drawing — so it can be used to decide whether to
+     * auto-advance at all.
+     */
+    @VisibleForTesting
+    internal fun fitHeaderWithTomorrowIndicator(
         dayName: String,
-        centerX: Float,
-        centerY: Float,
         colWidth: Float,
         basePaint: Paint
-    ): Boolean {
+    ): TomorrowIndicatorFit? {
         val paint = Paint(basePaint)
         val horizontalPadding = RAINBOW_HORIZONTAL_PADDING
         val availableWidth = (colWidth - horizontalPadding).coerceAtLeast(1f)
@@ -270,8 +323,24 @@ object DailyWidgetRenderer {
         }
 
         if (layout == null || baseTextWidth >= availableWidth) {
-            return false
+            return null
         }
+        return TomorrowIndicatorFit(paint, baseTextWidth, layout)
+    }
+
+    @VisibleForTesting
+    internal fun drawHeaderWithTomorrowIndicator(
+        canvas: Canvas,
+        dayName: String,
+        centerX: Float,
+        centerY: Float,
+        colWidth: Float,
+        basePaint: Paint
+    ): Boolean {
+        val fit = fitHeaderWithTomorrowIndicator(dayName, colWidth, basePaint) ?: return false
+        val paint = fit.paint
+        val layout = fit.layout
+        val baseTextWidth = fit.dayNameWidth
 
         val rainbowPaint = Paint(paint).apply { textSize = layout.rainbowTextSize }
         val rainbowWidth = rainbowPaint.measureText(layout.indicator)

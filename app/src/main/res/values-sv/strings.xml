@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Anpassad</item>
     </string-array>
+    <string name="auto_advance_label">Visa morgondagen efter</string>
+    <string name="auto_advance_explanation">När det inte finns fler möten eller händelser kvar i dag och den här tiden har passerat växlar widgeten automatiskt till i morgon. En regnbågsikon 🌈 visas i rubriken bredvid datumet så att du ser att det är morgondagen som visas.</string>
+    <string name="auto_advance_switch">Växla automatiskt till i morgon</string>
 </resources>

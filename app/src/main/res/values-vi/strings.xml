@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Tùy chỉnh</item>
     </string-array>
+    <string name="auto_advance_label">Hiển thị ngày mai sau</string>
+    <string name="auto_advance_explanation">Khi hôm nay không còn cuộc họp hay sự kiện nào và đã qua giờ này, tiện ích sẽ tự động chuyển sang hiển thị ngày mai. Biểu tượng cầu vồng 🌈 xuất hiện ở tiêu đề cạnh ngày để bạn biết mình đang xem ngày mai.</string>
+    <string name="auto_advance_switch">Tự động chuyển sang ngày mai</string>
 </resources>

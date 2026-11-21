@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>사용자 지정</item>
     </string-array>
+    <string name="auto_advance_label">내일 표시 시작 시간</string>
+    <string name="auto_advance_explanation">오늘 남은 회의나 일정이 없고 이 시간이 지나면 위젯이 자동으로 내일을 표시합니다. 내일을 보고 있다는 것을 알 수 있도록 헤더의 날짜 옆에 무지개 아이콘 🌈이 나타납니다.</string>
+    <string name="auto_advance_switch">자동으로 내일로 전환</string>
 </resources>

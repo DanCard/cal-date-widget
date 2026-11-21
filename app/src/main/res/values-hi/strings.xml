@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>कस्टम</item>
     </string-array>
+    <string name="auto_advance_label">इसके बाद कल दिखाएँ</string>
+    <string name="auto_advance_explanation">जब आज कोई मीटिंग या इवेंट बाकी न हो और यह समय बीत चुका हो, तो विजेट अपने-आप कल दिखाने लगता है। हेडर में तारीख के पास इंद्रधनुष आइकन 🌈 दिखता है, ताकि आपको पता चले कि आप कल का दिन देख रहे हैं।</string>
+    <string name="auto_advance_switch">अपने-आप कल पर जाएँ</string>
 </resources>

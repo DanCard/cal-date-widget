@@ -50,4 +50,7 @@
         <item>d MMM</item>
         <item>Custom</item>
     </string-array>
+    <string name="auto_advance_label">Show tomorrow after</string>
+    <string name="auto_advance_explanation">Once there are no more meetings or events left today and it\'s past this time, the widget automatically advances to show tomorrow. A rainbow icon 🌈 appears in the header next to the date, so you can tell you\'re looking at tomorrow.</string>
+    <string name="auto_advance_switch">Auto-advance to tomorrow</string>
 </resources>

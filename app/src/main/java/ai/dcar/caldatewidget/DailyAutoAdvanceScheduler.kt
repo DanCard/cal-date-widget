@@ -44,6 +44,11 @@ object DailyAutoAdvanceScheduler {
             WeeklyDisplayLogic.shouldDisplayEventOnDay(it, todayStart, todayEnd)
         }
         val now = System.currentTimeMillis()
+        if (!settings.dailyAutoAdvanceEnabled) {
+            Log.d("DailyAutoAdvance", "cancel schedule for widget=$appWidgetId because auto-advance is disabled")
+            workManager.cancelUniqueWork(workName)
+            return
+        }
         val nextCheckTime = DailyDisplayLogic.getNextAutoAdvanceCheckTime(
             todayEvents,
             now,

@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Własny</item>
     </string-array>
+    <string name="auto_advance_label">Pokaż jutro po</string>
+    <string name="auto_advance_explanation">Gdy na dziś nie zostało już żadnych spotkań ani wydarzeń, a ta godzina minęła, widżet automatycznie przełącza się na jutro. W nagłówku obok daty pojawia się ikona tęczy 🌈, abyś wiedział, że patrzysz na jutro.</string>
+    <string name="auto_advance_switch">Automatycznie przełączaj na jutro</string>
 </resources>

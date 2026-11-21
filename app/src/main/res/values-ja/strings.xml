@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>カスタム</item>
     </string-array>
+    <string name="auto_advance_label">明日を表示する時刻</string>
+    <string name="auto_advance_explanation">今日の会議や予定がすべて終わり、この時刻を過ぎると、ウィジェットは自動的に明日の表示に切り替わります。明日を表示していることがわかるよう、ヘッダーの日付の横に虹のアイコン 🌈 が表示されます。</string>
+    <string name="auto_advance_switch">自動的に明日に切り替える</string>
 </resources>

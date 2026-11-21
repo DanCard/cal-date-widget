@@ -38,21 +38,21 @@ class AutoAdvanceTest {
     @Test
     fun `shouldAutoAdvance returns false when there are no events before cutoff`() {
         val todayEvents = emptyList<CalendarEvent>()
-        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(14, 59), hasUpcomingEvents = true)
+        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(17, 59), hasUpcomingEvents = true)
         assertFalse("Should not advance before cutoff when there are no events", result)
     }
 
     @Test
     fun `shouldAutoAdvance returns false at cutoff when there are no upcoming events`() {
         val todayEvents = emptyList<CalendarEvent>()
-        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(15, 0), hasUpcomingEvents = false)
+        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(18, 0), hasUpcomingEvents = false)
         assertFalse("Should not advance at cutoff when there are no upcoming events", result)
     }
 
     @Test
     fun `shouldAutoAdvance returns true at cutoff when there are upcoming events`() {
         val todayEvents = emptyList<CalendarEvent>()
-        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(15, 0), hasUpcomingEvents = true)
+        val result = DailyDisplayLogic.shouldAutoAdvance(todayEvents, timeMillis(18, 0), hasUpcomingEvents = true)
         assertTrue("Should advance at cutoff when there are upcoming events", result)
     }
 
@@ -77,7 +77,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns false when there is a future event after cutoff`() {
-        val now = timeMillis(16, 0)
+        val now = timeMillis(19, 0)
         val events = listOf(
             createEvent("Past Event", now - 1000),
             createEvent("Future Event", now + 1000)
@@ -88,7 +88,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns false when all events are in the past but before cutoff`() {
-        val now = timeMillis(14, 59)
+        val now = timeMillis(17, 59)
         val events = listOf(
             createEvent("Past Event 1", now - 1000),
             createEvent("Past Event 2", now - 500)
@@ -107,7 +107,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns true when all events are in the past after cutoff and upcoming events exist`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(
             createEvent("Past Event 1", now - 1000),
             createEvent("Past Event 2", now - 500)
@@ -119,7 +119,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns false when all events are in the past after cutoff but no upcoming events`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(
             createEvent("Past Event 1", now - 1000),
             createEvent("Past Event 2", now - 500)
@@ -131,7 +131,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance with upcoming events list returns true when upcoming has non-declined events`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val todayEvents = listOf(createEvent("Past Event", now - 1000))
         val upcomingEvents = listOf(createEvent("Tomorrow Event", now + 86400000L))
 
@@ -141,7 +141,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance with upcoming events list returns false when upcoming is empty`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val todayEvents = listOf(createEvent("Past Event", now - 1000))
         val upcomingEvents = emptyList<CalendarEvent>()
 
@@ -151,7 +151,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance with upcoming events list returns false when upcoming only has declined events`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val todayEvents = listOf(createEvent("Past Event", now - 1000))
         val upcomingEvents = listOf(createEvent("Declined Meeting", now + 86400000L, isDeclined = true))
 
@@ -161,7 +161,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance always ignores declined events on today`() {
-        val now = timeMillis(15, 30)
+        val now = timeMillis(18, 30)
         val events = listOf(
             createEvent("Past Event", now - 1000),
             createEvent("Future Declined Event", now + 1000, isDeclined = true)
@@ -173,7 +173,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns false when only declined events exist before cutoff`() {
-        val now = timeMillis(14, 59)
+        val now = timeMillis(17, 59)
         val events = listOf(
             createEvent("Past Declined Event", now - 1000, isDeclined = true)
         )
@@ -184,7 +184,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns true when only declined events exist on today after cutoff and upcoming events exist`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(
             createEvent("Past Declined Event", now - 1000, isDeclined = true)
         )
@@ -195,7 +195,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `canAutoAdvanceToday returns true after cutoff when all events ended`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(createEvent("Past Event", now - 1000))
 
         assertTrue(DailyDisplayLogic.canAutoAdvanceToday(events, now))
@@ -203,7 +203,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `canAutoAdvanceToday returns false before cutoff`() {
-        val now = timeMillis(14, 59)
+        val now = timeMillis(17, 59)
         val events = listOf(createEvent("Past Event", now - 1000))
 
         assertFalse(DailyDisplayLogic.canAutoAdvanceToday(events, now))
@@ -211,7 +211,7 @@ class AutoAdvanceTest {
 
     @Test
     fun `canAutoAdvanceToday returns false when event in progress`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(createEvent("Ongoing Event", now + 1000))
 
         assertFalse(DailyDisplayLogic.canAutoAdvanceToday(events, now))
@@ -221,7 +221,7 @@ class AutoAdvanceTest {
     fun `getNextAutoAdvanceCheckTime returns next event end plus buffer when future events remain`() {
         val now = timeMillis(12, 0)
         val firstEnd = timeMillis(12, 30)
-        val secondEnd = timeMillis(17, 0)
+        val secondEnd = timeMillis(20, 0)
         val events = listOf(
             createEvent("Lunch", endMillis = firstEnd),
             createEvent("Dinner", endMillis = secondEnd)
@@ -234,11 +234,11 @@ class AutoAdvanceTest {
 
     @Test
     fun `getNextAutoAdvanceCheckTime returns cutoff for empty day before cutoff`() {
-        val now = timeMillis(14, 59)
+        val now = timeMillis(17, 59)
 
         val result = DailyDisplayLogic.getNextAutoAdvanceCheckTime(emptyList(), now)
 
-        assertEquals(timeMillis(15, 0), result)
+        assertEquals(timeMillis(18, 0), result)
     }
 
     @Test
@@ -261,12 +261,12 @@ class AutoAdvanceTest {
 
         val result = DailyDisplayLogic.getNextAutoAdvanceCheckTime(events, now)
 
-        assertEquals(timeMillis(15, 0), result)
+        assertEquals(timeMillis(18, 0), result)
     }
 
     @Test
     fun `getNextAutoAdvanceCheckTime returns null after cutoff once all events have ended`() {
-        val now = timeMillis(15, 0)
+        val now = timeMillis(18, 0)
         val events = listOf(createEvent("Lunch", endMillis = timeMillis(12, 0)))
 
         val result = DailyDisplayLogic.getNextAutoAdvanceCheckTime(events, now)
@@ -276,8 +276,8 @@ class AutoAdvanceTest {
 
     @Test
     fun `shouldAutoAdvance returns false at cutoff when an event has not yet ended`() {
-        val now = timeMillis(15, 0)
-        val events = listOf(createEvent("Afternoon Meeting", endMillis = timeMillis(15, 30)))
+        val now = timeMillis(18, 0)
+        val events = listOf(createEvent("Afternoon Meeting", endMillis = timeMillis(18, 30)))
 
         val result = DailyDisplayLogic.shouldAutoAdvance(events, now, hasUpcomingEvents = true)
 

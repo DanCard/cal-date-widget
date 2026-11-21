@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Personnalisé</item>
     </string-array>
+    <string name="auto_advance_label">Afficher demain après</string>
+    <string name="auto_advance_explanation">Lorsqu\'il ne reste plus de réunions ni d\'événements aujourd\'hui et que cette heure est passée, le widget passe automatiquement à demain. Une icône arc-en-ciel 🌈 apparaît dans l\'en-tête à côté de la date pour indiquer que vous voyez demain.</string>
+    <string name="auto_advance_switch">Passer automatiquement à demain</string>
 </resources>

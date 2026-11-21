@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Kustom</item>
     </string-array>
+    <string name="auto_advance_label">Tampilkan besok setelah</string>
+    <string name="auto_advance_explanation">Jika tidak ada lagi rapat atau acara hari ini dan waktu ini sudah lewat, widget otomatis beralih untuk menampilkan besok. Ikon pelangi 🌈 muncul di header di samping tanggal agar Anda tahu sedang melihat hari besok.</string>
+    <string name="auto_advance_switch">Otomatis beralih ke besok</string>
 </resources>

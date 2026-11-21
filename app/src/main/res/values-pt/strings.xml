@@ -51,4 +51,7 @@
         <item>d MMM</item>
         <item>Personalizado</item>
     </string-array>
+    <string name="auto_advance_label">Mostrar amanhã após</string>
+    <string name="auto_advance_explanation">Quando não houver mais reuniões ou eventos hoje e já tiver passado este horário, o widget avança automaticamente para mostrar amanhã. Um ícone de arco-íris 🌈 aparece no cabeçalho ao lado da data para indicar que você está vendo amanhã.</string>
+    <string name="auto_advance_switch">Avançar automaticamente para amanhã</string>
 </resources>
