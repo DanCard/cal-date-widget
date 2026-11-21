@@ -21,8 +21,8 @@ android {
         applicationId "ai.dcar.caldatewidget"
         minSdk 26
         targetSdk 36
-        versionCode 26110101
-        versionName "26110101"
+        versionCode 26112101
+        versionName "26112101"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

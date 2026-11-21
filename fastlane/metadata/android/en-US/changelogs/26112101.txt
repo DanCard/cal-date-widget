@@ -1,0 +1,5 @@
+- Daily widget: "Auto-advance to tomorrow" is now a setting you can turn on or off (off by default for new widgets).
+- Auto-advance now waits until 6 PM by default, and the settings screen explains what it does.
+- The rainbow 🌈 next to the date always shows when the widget is displaying tomorrow.
+
+100% private: works offline, no ads, no trackers, no internet permission.
