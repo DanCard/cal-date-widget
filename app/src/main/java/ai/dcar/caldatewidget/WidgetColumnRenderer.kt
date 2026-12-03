@@ -469,4 +469,82 @@ object WidgetColumnRenderer {
             android.Manifest.permission.READ_CALENDAR
         ) == PackageManager.PERMISSION_GRANTED
     }
+
+    internal fun hasAnyDisplayedEvents(events: List<CalendarEvent>, dayMillisList: List<Long>): Boolean {
+        return dayMillisList.any { dayMillis ->
+            val dayEnd = WeeklyDisplayLogic.addDays(dayMillis, 1)
+            events.any { WeeklyDisplayLogic.shouldDisplayEventOnDay(it, dayMillis, dayEnd) }
+        }
+    }
+
+    internal fun drawEmptyCalendarState(
+        canvas: Canvas,
+        widthPx: Int,
+        heightPx: Int,
+        paints: WidgetRenderingHelper.PaintBundle
+    ) {
+        val headerBottom = 75f
+        val bodyTop = headerBottom.coerceAtMost(heightPx * 0.35f)
+        val bodyHeight = (heightPx - bodyTop).coerceAtLeast(1f)
+        val centerX = widthPx / 2f
+
+        val maxArchWidth = widthPx * 0.70f
+        val maxArchHeight = bodyHeight * 0.55f
+        val outerRadius = minOf(maxArchWidth / 2f, maxArchHeight).coerceIn(20f, 320f)
+        val arcStroke = (outerRadius * 0.11f).coerceAtLeast(3f)
+        val arcStep = arcStroke * 1.15f
+
+        val textPaint = Paint(paints.textPaint).apply {
+            textAlign = Paint.Align.CENTER
+            alpha = 200
+            textSize = (outerRadius * 0.30f).coerceIn(20f, 44f)
+        }
+        val emptyMessage = "No events on calendar"
+        val maxTextWidth = widthPx * 0.85f
+        while (textPaint.measureText(emptyMessage) > maxTextWidth && textPaint.textSize > 14f) {
+            textPaint.textSize -= 2f
+        }
+
+        val gap = (outerRadius * 0.25f).coerceIn(8f, 20f)
+        val fm = textPaint.fontMetrics
+        val textHeight = fm.descent - fm.ascent
+        val totalBlockHeight = outerRadius + gap + textHeight
+        val blockTop = bodyTop + ((bodyHeight - totalBlockHeight) / 2f).coerceAtLeast(0f)
+        val archBaseY = blockTop + outerRadius
+
+        val rainbowColors = intArrayOf(
+            Color.argb(205, 255, 118, 117), // soft red
+            Color.argb(205, 253, 174, 97),  // soft orange
+            Color.argb(205, 255, 224, 130), // soft yellow
+            Color.argb(205, 129, 212, 146), // soft green
+            Color.argb(205, 116, 185, 255), // soft blue
+            Color.argb(205, 162, 155, 254)  // soft violet
+        )
+
+        val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = arcStroke
+            strokeCap = Paint.Cap.ROUND
+        }
+
+        rainbowColors.forEachIndexed { index, colorInt ->
+            val r = outerRadius - (index * arcStep)
+            if (r > arcStroke) {
+                arcPaint.color = colorInt
+                canvas.drawArc(
+                    centerX - r,
+                    archBaseY - r,
+                    centerX + r,
+                    archBaseY + r,
+                    180f,
+                    180f,
+                    false,
+                    arcPaint
+                )
+            }
+        }
+
+        val textBaseline = archBaseY + gap - fm.ascent
+        canvas.drawText(emptyMessage, centerX, textBaseline, textPaint)
+    }
 }

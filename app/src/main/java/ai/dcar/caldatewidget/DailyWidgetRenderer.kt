@@ -171,6 +171,10 @@ object DailyWidgetRenderer {
                 }
             }
 
+            if (!WidgetColumnRenderer.hasAnyDisplayedEvents(events, globalDayMillisList)) {
+                WidgetColumnRenderer.drawEmptyCalendarState(canvas, size.widthPx, size.heightPx, paints)
+            }
+
             return bitmap
         } catch (e: Exception) {
             Log.e(TAG, "Error drawing daily widget", e)

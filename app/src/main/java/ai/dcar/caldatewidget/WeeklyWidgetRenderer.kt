@@ -99,6 +99,10 @@ object WeeklyWidgetRenderer {
                 }
             }
 
+            if (!WidgetColumnRenderer.hasAnyDisplayedEvents(allEvents, globalDayMillisList)) {
+                WidgetColumnRenderer.drawEmptyCalendarState(canvas, size.widthPx, size.heightPx, paints)
+            }
+
             return bitmap
         } catch (e: Exception) {
             Log.e(TAG, "Error drawing weekly widget", e)
