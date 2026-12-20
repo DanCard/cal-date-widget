@@ -213,25 +213,35 @@ object DailyWidgetRenderer {
             paints.dayHeaderPaint.isFakeBoldText = false
         }
 
-        val headerBaseline = WidgetColumnRenderer.verticallyCenterBaseline(paints.dayHeaderPaint, topOffset + WidgetColumnRenderer.CONTENT_TOP / 2f)
         val centerX = currentX + colWidth / 2f
+        val centerY = topOffset + WidgetColumnRenderer.CONTENT_TOP / 2f
         if (shouldDrawTomorrowIndicator(didAutoAdvance, colIndex)) {
             val indicatorDrawn = drawHeaderWithTomorrowIndicator(
                 canvas = canvas,
                 dayName = dayName,
                 centerX = centerX,
-                centerY = topOffset + WidgetColumnRenderer.CONTENT_TOP / 2f,
+                centerY = centerY,
                 colWidth = colWidth,
                 basePaint = paints.dayHeaderPaint
             )
             if (indicatorDrawn) {
                 Log.d(TAG, "Drawing tomorrow indicator for daily widget $appWidgetId")
-            } else {
-                canvas.drawText(dayName, centerX, headerBaseline, paints.dayHeaderPaint)
-                Log.d(TAG, "Skipped tomorrow indicator due to narrow column for widget $appWidgetId")
+                return
             }
-        } else {
-            canvas.drawText(dayName, centerX, headerBaseline, paints.dayHeaderPaint)
+            Log.d(TAG, "Skipped tomorrow indicator due to narrow column for widget $appWidgetId")
+        }
+
+        fitSingleLineHeaderTextSize(paints.dayHeaderPaint, dayName, colWidth)
+        val headerBaseline = WidgetColumnRenderer.verticallyCenterBaseline(paints.dayHeaderPaint, centerY)
+        canvas.drawText(dayName, centerX, headerBaseline, paints.dayHeaderPaint)
+    }
+
+    @VisibleForTesting
+    internal fun fitSingleLineHeaderTextSize(paint: Paint, text: String, colWidth: Float) {
+        val budget = colWidth * WeeklyDisplayLogic.HEADER_FIT_FRACTION
+        val measured = paint.measureText(text)
+        if (measured > budget && measured > 0f) {
+            paint.textSize = (paint.textSize * (budget / measured)).coerceAtLeast(HEADER_MIN_TEXT_SIZE)
         }
     }
 

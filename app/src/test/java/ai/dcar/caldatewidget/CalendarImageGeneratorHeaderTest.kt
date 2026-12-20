@@ -148,4 +148,22 @@ class CalendarImageGeneratorHeaderTest {
             canvas.drawText(eq(dayName), any(), any(), paints.dayHeaderPaint)
         }
     }
+
+    @Test
+    fun `fitSingleLineHeaderTextSize shrinks daily header when wider than column budget`() {
+        // Given
+        val paint = android.graphics.Paint(paints.dayHeaderPaint).apply {
+            textSize = 40f
+        }
+        val text = "Thu 24"
+        val measuredBefore = paint.measureText(text)
+        val narrowColWidth = measuredBefore * 0.9f
+        val expectedSize = 40f * (narrowColWidth * WeeklyDisplayLogic.HEADER_FIT_FRACTION / measuredBefore)
+
+        // When
+        DailyWidgetRenderer.fitSingleLineHeaderTextSize(paint, text, narrowColWidth)
+
+        // Then
+        assertEquals(expectedSize, paint.textSize, 0.01f)
+    }
 }

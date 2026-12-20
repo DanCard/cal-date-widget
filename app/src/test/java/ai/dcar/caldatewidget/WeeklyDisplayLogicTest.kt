@@ -46,7 +46,7 @@ class WeeklyDisplayLogicTest {
     }
 
     @Test
-    fun `chooseHeaderText keeps short weekday plus date when text is slightly wider than column`() {
+    fun `chooseHeaderText keeps short weekday plus date by shrinking when text is wider than budget`() {
         val previousLocale = Locale.getDefault()
         Locale.setDefault(Locale.US)
         try {
@@ -66,7 +66,41 @@ class WeeklyDisplayLogicTest {
             }
 
             assertEquals("Mon 4", result.text)
-            assertEquals(1.0f, result.scale, 0.001f)
+            assertEquals(85f / 103f, result.scale, 0.001f)
+            assertTrue("Rendered width must fit strictly inside column with margin", 103f * result.scale <= 85.01f)
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
+    }
+
+    @Test
+    fun `chooseHeaderText prevents adjacent narrow columns from colliding`() {
+        val previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.US)
+        try {
+            // Regression for Fold 7 "Thu 24Fri 25": two adjacent narrow empty columns
+            // where base-sized headers slightly exceeded each column width.
+            val thuMillis = GregorianCalendar(2026, Calendar.DECEMBER, 24).timeInMillis
+            val friMillis = GregorianCalendar(2026, Calendar.DECEMBER, 25).timeInMillis
+            val thuColWidth = 117.7f
+            val friColWidth = 98.1f
+            val widths = mapOf(
+                "Thu 24" to 122f, "T 24" to 82f, "24" to 46f, "T" to 24f,
+                "Fri 25" to 100f, "F 25" to 78f, "25" to 46f, "F" to 22f
+            )
+
+            val thuHeader = WeeklyDisplayLogic.chooseHeaderText(thuColWidth, thuMillis) { widths.getValue(it) }
+            val friHeader = WeeklyDisplayLogic.chooseHeaderText(friColWidth, friMillis) { widths.getValue(it) }
+
+            assertEquals("Thu 24", thuHeader.text)
+            assertEquals("Fri 25", friHeader.text)
+
+            val thuRenderedWidth = widths.getValue(thuHeader.text) * thuHeader.scale
+            val friRenderedWidth = widths.getValue(friHeader.text) * friHeader.scale
+            val thuRightEdge = thuColWidth / 2f + thuRenderedWidth / 2f
+            val friLeftEdge = thuColWidth + friColWidth / 2f - friRenderedWidth / 2f
+            val gapPx = friLeftEdge - thuRightEdge
+            assertTrue("Adjacent headers must have a clear visual gap (got ${gapPx}px)", gapPx >= 15f)
         } finally {
             Locale.setDefault(previousLocale)
         }
@@ -1035,7 +1069,7 @@ class WeeklyDisplayLogicTest {
 
     @Test
     fun `chooseHeaderText picks full EEE d format when column is wide enough`() {
-        // "Wed 22" = 60px. Budget = 100 * 1.05 = 105. Fits at 1.0x.
+        // "Wed 22" = 60px. Budget = 100 * 0.85 = 85. Fits at 1.0x.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 100f,
             dayMillis = wedApril22_2026Millis(),
@@ -1047,32 +1081,32 @@ class WeeklyDisplayLogicTest {
 
     @Test
     fun `chooseHeaderText shrinks full form before falling back to abbreviation`() {
-        // colWidth=65, budget=68.25. "Wed 22"@1.0=60 fits → no shrink needed.
-        // colWidth=55, budget=57.75. "Wed 22"@1.0=60 doesn't fit; @0.85=51 does.
+        // colWidth=55, budget=46.75. "Wed 22"@1.0=60 doesn't fit; scale=46.75/60=0.779 >= 0.65 does.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 55f,
             dayMillis = wedApril22_2026Millis(),
             measureText = tenPxPerChar
         )
         assertEquals("Wed 22", result.text)
-        assertEquals(0.85f, result.scale, 0.001f)
+        assertEquals(46.75f / 60f, result.scale, 0.001f)
     }
 
     @Test
     fun `chooseHeaderText falls back to single-letter weekday plus date when even shrunk full form doesnt fit`() {
-        // colWidth=45, budget=47.25. "Wed 22"@1.0=60 no; @0.85=51 no. "W 22"@1.0=40 yes.
+        // colWidth=45, budget=38.25. "Wed 22" needs 38.25/60=0.6375 < 0.65 -> falls back to "W 22"
+        // scaled smoothly to 38.25/40=0.95625 so it stays inside the margin budget.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 45f,
             dayMillis = wedApril22_2026Millis(),
             measureText = tenPxPerChar
         )
         assertEquals("W 22", result.text)
-        assertEquals(1.0f, result.scale, 0.001f)
+        assertEquals(38.25f / 40f, result.scale, 0.001f)
     }
 
     @Test
     fun `chooseHeaderText drops weekday before date on extreme narrowness`() {
-        // "W 22"@1.0=40, "22"@1.0=20. Budget = 25 * 1.05 = 26.25. Only "22" fits.
+        // "W 22" needs 21.25/40=0.531 < 0.65; "22"@1.0=20 <= 21.25 fits.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 25f,
             dayMillis = wedApril22_2026Millis(),
@@ -1084,7 +1118,7 @@ class WeeklyDisplayLogicTest {
 
     @Test
     fun `chooseHeaderText returns single letter as last resort`() {
-        // "22"@1.0=20. Budget = 15 * 1.05 = 15.75. Only "W"@1.0=10 fits.
+        // "22" needs 12.75/20=0.6375 < 0.65; "W"@1.0=10 <= 12.75 fits.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 15f,
             dayMillis = wedApril22_2026Millis(),
@@ -1096,13 +1130,14 @@ class WeeklyDisplayLogicTest {
 
     @Test
     fun `chooseHeaderText returns shortest candidate even when nothing technically fits`() {
-        // Budget = 1.05. Nothing fits. Should still return the shortest candidate.
+        // Budget = 0.85. Nothing fits at full scale. Should return shortest candidate scaled down.
         val result = WeeklyDisplayLogic.chooseHeaderText(
             colWidth = 1f,
             dayMillis = wedApril22_2026Millis(),
             measureText = tenPxPerChar
         )
         assertEquals("W", result.text)
+        assertTrue(result.scale < 1.0f)
     }
 
     @Test
@@ -1121,7 +1156,7 @@ class WeeklyDisplayLogicTest {
             // The forbidden outcome is: weekday-only form while width would have fit "22".
             if (result.text == "W") {
                 val twoCharWidth = tenPxPerChar("22")
-                val effectiveBudget = budget * 1.05f
+                val effectiveBudget = budget * WeeklyDisplayLogic.HEADER_FIT_FRACTION
                 assertTrue(
                     "At colWidth=$budget, result was 'W' but '22' ($twoCharWidth px) should have fit in budget $effectiveBudget",
                     twoCharWidth > effectiveBudget
