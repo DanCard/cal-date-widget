@@ -1,0 +1,1 @@
+- Fixed adjacent day headers running together on narrow columns by smoothly scaling header font sizes to preserve clear spacing between days.
