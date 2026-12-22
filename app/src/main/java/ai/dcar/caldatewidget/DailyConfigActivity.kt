@@ -14,6 +14,8 @@ class DailyConfigActivity : BaseWidgetConfigActivity() {
 
     override fun getLayoutResId(): Int = R.layout.activity_daily_config
 
+    override fun getWidgetType(): String = "DAILY"
+
     override fun setupSpecificSettings() {
         val btnAutoAdvanceCutoff = findViewById<Button>(R.id.btn_auto_advance_cutoff)
         updateAutoAdvanceCutoffButton(btnAutoAdvanceCutoff)

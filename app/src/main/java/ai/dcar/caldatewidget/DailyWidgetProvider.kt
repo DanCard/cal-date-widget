@@ -15,7 +15,20 @@ import kotlinx.coroutines.launch
 
 class DailyWidgetProvider : AppWidgetProvider() {
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        CalendarContentObserverWorker.ensureScheduled(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        if (!WidgetUpdateHelper.hasAnyCalendarWidgets(context)) {
+            CalendarContentObserverWorker.cancel(context)
+        }
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        CalendarContentObserverWorker.ensureScheduled(context)
         refreshWidgetsAsync(context, appWidgetIds)
     }
 

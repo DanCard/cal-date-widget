@@ -10,6 +10,8 @@ class WeeklyConfigActivity : BaseWidgetConfigActivity() {
 
     override fun getLayoutResId(): Int = R.layout.activity_weekly_config
 
+    override fun getWidgetType(): String = "WEEKLY"
+
     override fun updateWidget(appWidgetManager: AppWidgetManager, appWidgetId: Int) {
         WeeklyWidgetProvider.updateAppWidget(this, appWidgetManager, appWidgetId)
     }

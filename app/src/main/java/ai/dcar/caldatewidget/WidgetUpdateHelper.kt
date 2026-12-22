@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
@@ -16,17 +17,80 @@ object WidgetUpdateHelper {
     // RemoteViews rejects a size map with more entries than this.
     private const val MAX_SIZED_VIEWS = 16
 
-    fun updateWeeklyWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+    fun updateWeeklyWidget(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        isRefreshing: Boolean = false
+    ) {
         pushViews(context, appWidgetManager, appWidgetId) { size ->
-            buildWeeklyViews(context, appWidgetId, size)
+            buildWeeklyViews(context, appWidgetId, size, isRefreshing)
         }
     }
 
-    fun updateDailyWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+    fun updateDailyWidget(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        isRefreshing: Boolean = false
+    ) {
         pushViews(context, appWidgetManager, appWidgetId) { size ->
-            buildDailyViews(context, appWidgetId, size)
+            buildDailyViews(context, appWidgetId, size, isRefreshing)
         }
         DailyAutoAdvanceScheduler.scheduleNextRefresh(context, appWidgetId)
+    }
+
+    fun hasAnyCalendarWidgets(context: Context): Boolean {
+        val dailyIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DailyWidgetProvider::class.java)
+        if (dailyIds.isNotEmpty()) return true
+        val weeklyIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, WeeklyWidgetProvider::class.java)
+        return weeklyIds.isNotEmpty()
+    }
+
+    /**
+     * Updates all bound Daily and Weekly widgets, optionally updating a specific widget first
+     * so the widget the user just interacted with reflects changes with minimal delay.
+     */
+    fun updateAllCalendarWidgets(
+        context: Context,
+        priorityWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
+        priorityWidgetType: String? = null,
+        isRefreshing: Boolean = false
+    ) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val updatedIds = mutableSetOf<Int>()
+
+        if (priorityWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID && priorityWidgetType != null) {
+            try {
+                when (priorityWidgetType) {
+                    "DAILY" -> updateDailyWidget(context, appWidgetManager, priorityWidgetId, isRefreshing)
+                    "WEEKLY" -> updateWeeklyWidget(context, appWidgetManager, priorityWidgetId, isRefreshing)
+                }
+                updatedIds.add(priorityWidgetId)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating priority widget $priorityWidgetId ($priorityWidgetType)", e)
+            }
+        }
+
+        val dailyIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DailyWidgetProvider::class.java)
+        for (id in dailyIds) {
+            if (id in updatedIds) continue
+            try {
+                updateDailyWidget(context, appWidgetManager, id, isRefreshing)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating daily widget $id", e)
+            }
+        }
+
+        val weeklyIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, WeeklyWidgetProvider::class.java)
+        for (id in weeklyIds) {
+            if (id in updatedIds) continue
+            try {
+                updateWeeklyWidget(context, appWidgetManager, id, isRefreshing)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating weekly widget $id", e)
+            }
+        }
     }
 
     /**
@@ -58,12 +122,18 @@ object WidgetUpdateHelper {
         appWidgetManager.updateAppWidget(appWidgetId, buildViews(size))
     }
 
-    private fun buildWeeklyViews(context: Context, appWidgetId: Int, size: WidgetColumnRenderer.WidgetSize): RemoteViews {
+    internal fun buildWeeklyViews(
+        context: Context,
+        appWidgetId: Int,
+        size: WidgetColumnRenderer.WidgetSize,
+        isRefreshing: Boolean = false
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_weekly)
 
         // Draw Bitmap (Heavy Operation)
         val bitmap = CalendarImageGenerator.drawWeeklyCalendar(context, appWidgetId, size)
         views.setImageViewBitmap(R.id.weekly_canvas, bitmap)
+        views.setViewVisibility(R.id.refreshing_banner, if (isRefreshing) View.VISIBLE else View.GONE)
 
         val hasPermission = ContextCompat.checkSelfPermission(
             context,
@@ -100,12 +170,18 @@ object WidgetUpdateHelper {
         return views
     }
 
-    private fun buildDailyViews(context: Context, appWidgetId: Int, size: WidgetColumnRenderer.WidgetSize): RemoteViews {
+    internal fun buildDailyViews(
+        context: Context,
+        appWidgetId: Int,
+        size: WidgetColumnRenderer.WidgetSize,
+        isRefreshing: Boolean = false
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_daily)
 
         // Draw Bitmap (Heavy Operation)
         val bitmap = CalendarImageGenerator.drawDailyCalendar(context, appWidgetId, size)
         views.setImageViewBitmap(R.id.daily_canvas, bitmap)
+        views.setViewVisibility(R.id.refreshing_banner, if (isRefreshing) View.VISIBLE else View.GONE)
 
         val hasPermission = ContextCompat.checkSelfPermission(
             context,

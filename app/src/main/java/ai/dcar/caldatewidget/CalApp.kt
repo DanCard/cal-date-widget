@@ -3,6 +3,7 @@ package ai.dcar.caldatewidget
 import android.app.Application
 import android.os.Build
 import android.util.Log
+import androidx.work.WorkManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +35,10 @@ class CalApp : Application() {
             }
             // Preserve normal crash behavior + Android vitals reporting.
             previousHandler?.uncaughtException(thread, throwable)
+        }
+
+        if (WorkManager.isInitialized()) {
+            CalendarContentObserverWorker.ensureScheduled(this)
         }
     }
 

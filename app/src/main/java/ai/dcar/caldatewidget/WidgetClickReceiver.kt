@@ -25,7 +25,10 @@ class WidgetClickReceiver : BroadcastReceiver() {
                 // 1. Open calendar immediately (no latency)
                 openCalendar(context)
 
-                // 2. Schedule delayed low-priority refresh (90 seconds later)
+                // 2. Ensure content URI observer is armed to catch edits quickly
+                CalendarContentObserverWorker.ensureScheduled(context)
+
+                // 3. Schedule delayed low-priority refresh (90 seconds later) as a fallback
                 scheduleDelayedRefresh(context, appWidgetId, widgetType)
             }
         }

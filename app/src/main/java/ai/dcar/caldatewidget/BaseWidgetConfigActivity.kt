@@ -6,16 +6,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
-import android.accounts.AccountManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 
 abstract class BaseWidgetConfigActivity : AppCompatActivity() {
 
@@ -28,6 +28,7 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
     protected val calendarCheckboxes = mutableMapOf<Long, CheckBox>()
 
     abstract fun getLayoutResId(): Int
+    abstract fun getWidgetType(): String
     abstract fun updateWidget(appWidgetManager: AppWidgetManager, appWidgetId: Int)
     protected open fun setupSpecificSettings() {}
     protected open fun undoSpecificSettings() {}
@@ -151,11 +152,8 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
         }
 
         btnRefresh.setOnClickListener {
-            Toast.makeText(this, getString(R.string.toast_widget_refreshing), Toast.LENGTH_SHORT).show()
-            requestCalendarSync()
-            val appWidgetManager = AppWidgetManager.getInstance(this)
-            updateWidget(appWidgetManager, appWidgetId)
-
+            updateRefreshingBanner(true)
+            CalendarSyncRefreshWorker.enqueue(this, appWidgetId, getWidgetType())
             onRefreshClicked()
         }
 
@@ -164,24 +162,29 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        observeRefreshState()
+        CalendarContentObserverWorker.ensureScheduled(this)
         saveSettings()
     }
 
     protected open fun onRefreshClicked() {}
 
-    /**
-     * Requests an immediate sync of the calendar provider so the widget refresh
-     * reflects server-side changes (e.g., events deleted on another device) rather
-     * than whatever the provider last synced.
-     */
-    private fun requestCalendarSync() {
-        val authority = "com.android.calendar"
-        val extras = Bundle().apply {
-            putBoolean(android.content.ContentResolver.SYNC_EXTRAS_MANUAL, true)
-            putBoolean(android.content.ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
-        }
-        // Null account requests a sync for every account providing this authority.
-        android.content.ContentResolver.requestSync(null, authority, extras)
+    private fun observeRefreshState() {
+        WorkManager.getInstance(this)
+            .getWorkInfosForUniqueWorkLiveData(CalendarSyncRefreshWorker.UNIQUE_WORK_NAME)
+            .observe(this) { workInfos ->
+                val isRefreshing = workInfos.any { info ->
+                    info.state == WorkInfo.State.ENQUEUED ||
+                        (info.state == WorkInfo.State.RUNNING &&
+                            info.progress.getBoolean(CalendarSyncRefreshWorker.KEY_IS_REFRESHING, true))
+                }
+                updateRefreshingBanner(isRefreshing)
+            }
+    }
+
+    private fun updateRefreshingBanner(isRefreshing: Boolean) {
+        findViewById<View>(R.id.refreshing_banner)?.visibility =
+            if (isRefreshing) View.VISIBLE else View.GONE
     }
 
     override fun onResume() {
@@ -245,6 +248,7 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
             findViewById<Button>(R.id.btn_grant_permission).visibility = View.GONE
             findViewById<View>(R.id.settings_container).visibility = View.VISIBLE
             populateCalendarCheckboxes()
+            CalendarContentObserverWorker.ensureScheduled(this)
         }
     }
 
