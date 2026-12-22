@@ -1,0 +1,3 @@
+- Improved widget Refresh to wait for Google Calendar sync and automatically update widgets as soon as new or edited events arrive.
+- Added a "Widget refreshing..." banner on both the widget and settings screen while syncing.
+- Added faster background calendar observation so external calendar edits appear within seconds.
