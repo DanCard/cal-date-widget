@@ -1,0 +1,1 @@
+- Improved Date widget font autosizing for very narrow horizontal strips (lowered minimum font size to 4sp, locked single-line strips to 1 line, vertically centered text, and lowered minimum resize height to 20dp).
