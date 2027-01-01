@@ -9,7 +9,7 @@
         android:id="@+id/widget_date_text"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center_horizontal|top"
+        android:gravity="center"
         android:text="Tue 2"
         android:textColor="@android:color/white"
         android:shadowColor="@android:color/black"
@@ -20,7 +20,7 @@
         android:textStyle="bold"
         android:includeFontPadding="false"
         android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="12sp"
+        android:autoSizeMinTextSize="4sp"
         android:autoSizeMaxTextSize="500sp"
         android:autoSizeStepGranularity="1sp"
          />

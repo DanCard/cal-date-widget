@@ -7,7 +7,7 @@
     android:targetCellWidth="2"
     android:targetCellHeight="1"
     android:minResizeWidth="40dp"
-    android:minResizeHeight="40dp"
+    android:minResizeHeight="20dp"
     android:resizeMode="horizontal|vertical"
     android:previewImage="@drawable/preview_date_widget"
     android:updatePeriodMillis="1800000"

@@ -265,6 +265,7 @@ class ConfigActivity : AppCompatActivity() {
         
         // Date Text (with the day-of-month styled bigger + accent color, matching the widget)
         val formatted = DateWidgetText.format(settings.dateFormat, Date(), Locale.getDefault())
+        previewBinding.widgetDateText.maxLines = DateWidgetProvider.desiredMaxLines(formatted.text)
         previewBinding.widgetDateText.text = DateWidgetText.applyDayStyle(
             formatted.text, formatted.dayRange, settings.dayNumberColor, DateWidgetText.DEFAULT_DAY_SIZE_FACTOR
         )

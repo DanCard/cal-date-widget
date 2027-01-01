@@ -102,6 +102,10 @@ class DateWidgetProvider : AppWidgetProvider() {
             return dateText
         }
 
+        internal fun desiredMaxLines(dateText: String): Int {
+            return dateText.count { it == '\n' } + 1
+        }
+
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val prefsManager = PrefsManager(context)
             val settings = prefsManager.loadSettings(appWidgetId)
@@ -153,6 +157,7 @@ class DateWidgetProvider : AppWidgetProvider() {
             val styledText = DateWidgetText.applyDayStyle(
                 dateText, formatted.dayRange, settings.dayNumberColor, DateWidgetText.DEFAULT_DAY_SIZE_FACTOR
             )
+            views.setInt(R.id.widget_date_text, "setMaxLines", desiredMaxLines(dateText))
             views.setTextViewText(R.id.widget_date_text, styledText)
 
             // 2. Apply Colors (base color for the weekday/remainder; day number overrides via span)

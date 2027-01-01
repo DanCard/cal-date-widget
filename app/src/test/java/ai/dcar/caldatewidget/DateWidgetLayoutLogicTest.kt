@@ -194,4 +194,11 @@ class DateWidgetLayoutLogicTest {
 
         assertEquals("Fri\n16", result)
     }
+
+    @Test
+    fun `desiredMaxLines matches explicit line count for strip and stacked dates`() {
+        assertEquals(1, DateWidgetProvider.desiredMaxLines("Freitag, 1. Januar 2027"))
+        assertEquals(2, DateWidgetProvider.desiredMaxLines("Fri\n16"))
+        assertEquals(3, DateWidgetProvider.desiredMaxLines("Fri\nJan\n16"))
+    }
 }
