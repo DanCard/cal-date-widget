@@ -1,0 +1,4 @@
+- Fixed custom date format selection in non-English languages (such as German, French, Spanish, and more).
+- Improved midnight date rollover reliability across Date, Daily, and Weekly widgets, including after device reboots and overnight Doze mode.
+- Added an "Open Battery Settings" shortcut in widget settings when battery optimization is enabled.
+- Improved bug report diagnostics reliability across email apps.
