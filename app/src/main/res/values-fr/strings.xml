@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Afficher demain après</string>
     <string name="auto_advance_explanation">Lorsqu\'il ne reste plus de réunions ni d\'événements aujourd\'hui et que cette heure est passée, le widget passe automatiquement à demain. Une icône arc-en-ciel 🌈 apparaît dans l\'en-tête à côté de la date pour indiquer que vous voyez demain.</string>
     <string name="auto_advance_switch">Passer automatiquement à demain</string>
+    <string name="battery_optimization_label">Mises à jour en arrière-plan</string>
+    <string name="battery_optimization_explanation">Si le widget ne se met pas à jour pendant la nuit, ouvrez Infos sur l\'application, appuyez sur Batterie et choisissez Non restreinte.</string>
+    <string name="btn_battery_optimization">Ouvrir les paramètres de batterie</string>
 </resources>

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.Spinner
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -93,6 +94,77 @@ class ConfigActivityTest {
                 // However, setSelection calls onItemSelected which we hook into
                 
                 assertEquals(View.VISIBLE, customEt.visibility)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `selecting localized custom format in German shows edit text and saves pattern`() {
+        val intent = Intent(context, ConfigActivity::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        }
+
+        ActivityScenario.launch<ConfigActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                val spinner = activity.findViewById<Spinner>(R.id.spinner_date_format)
+                val customEt = activity.findViewById<EditText>(R.id.et_custom_format)
+                val customIndex = spinner.adapter.count - 1
+
+                assertEquals("Eigene", spinner.adapter.getItem(customIndex).toString())
+
+                spinner.setSelection(customIndex)
+
+                assertEquals(View.VISIBLE, customEt.visibility)
+                assertEquals(PrefsManager.DEFAULT_DATE_FORMAT, PrefsManager(activity).loadSettings(widgetId).dateFormat)
+
+                customEt.setText("EEEE, d. MMM")
+
+                assertEquals("EEEE, d. MMM", PrefsManager(activity).loadSettings(widgetId).dateFormat)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `reopening config with saved custom format in German selects localized custom option`() {
+        val prefs = PrefsManager(context)
+        prefs.saveSettings(widgetId, PrefsManager.WidgetSettings(dateFormat = "EEEE, d. MMM"))
+
+        val intent = Intent(context, ConfigActivity::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        }
+
+        ActivityScenario.launch<ConfigActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                val spinner = activity.findViewById<Spinner>(R.id.spinner_date_format)
+                val customEt = activity.findViewById<EditText>(R.id.et_custom_format)
+
+                assertEquals(spinner.adapter.count - 1, spinner.selectedItemPosition)
+                assertEquals(View.VISIBLE, customEt.visibility)
+                assertEquals("EEEE, d. MMM", customEt.text.toString())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `reopening config after legacy localized custom label was saved recovers into custom editor`() {
+        val prefs = PrefsManager(context)
+        prefs.saveSettings(widgetId, PrefsManager.WidgetSettings(dateFormat = "Eigene"))
+
+        val intent = Intent(context, ConfigActivity::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        }
+
+        ActivityScenario.launch<ConfigActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                val spinner = activity.findViewById<Spinner>(R.id.spinner_date_format)
+                val customEt = activity.findViewById<EditText>(R.id.et_custom_format)
+
+                assertEquals(spinner.adapter.count - 1, spinner.selectedItemPosition)
+                assertEquals(View.VISIBLE, customEt.visibility)
+                assertEquals("", customEt.text.toString())
             }
         }
     }

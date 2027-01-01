@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Morgen tonen na</string>
     <string name="auto_advance_explanation">Als er vandaag geen vergaderingen of afspraken meer zijn en dit tijdstip voorbij is, schakelt de widget automatisch over naar morgen. Naast de datum in de koptekst verschijnt een regenboogpictogram 🌈, zodat je ziet dat je naar morgen kijkt.</string>
     <string name="auto_advance_switch">Automatisch naar morgen</string>
+    <string name="battery_optimization_label">Achtergrondupdates</string>
+    <string name="battery_optimization_explanation">Als de widget \'s nachts niet wordt bijgewerkt, open App-info, tik op Batterij en kies Onbeperkt.</string>
+    <string name="btn_battery_optimization">Batterij-instellingen openen</string>
 </resources>

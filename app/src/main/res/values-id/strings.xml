@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Tampilkan besok setelah</string>
     <string name="auto_advance_explanation">Jika tidak ada lagi rapat atau acara hari ini dan waktu ini sudah lewat, widget otomatis beralih untuk menampilkan besok. Ikon pelangi 🌈 muncul di header di samping tanggal agar Anda tahu sedang melihat hari besok.</string>
     <string name="auto_advance_switch">Otomatis beralih ke besok</string>
+    <string name="battery_optimization_label">Pembaruan Latar Belakang</string>
+    <string name="battery_optimization_explanation">Jika widget tidak diperbarui semalaman, buka Info Aplikasi, ketuk Baterai, lalu pilih Tidak dibatasi.</string>
+    <string name="btn_battery_optimization">Buka Pengaturan Baterai</string>
 </resources>

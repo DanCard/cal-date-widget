@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Показывать завтра после</string>
     <string name="auto_advance_explanation">Когда на сегодня не осталось встреч или событий и это время уже прошло, виджет автоматически переключается на завтра. В заголовке рядом с датой появляется значок радуги 🌈, чтобы было видно, что показан завтрашний день.</string>
     <string name="auto_advance_switch">Автоматически переключать на завтра</string>
+    <string name="battery_optimization_label">Фоновые обновления</string>
+    <string name="battery_optimization_explanation">Если виджет не обновляется за ночь, откройте «О приложении», нажмите «Батарея» и выберите «Без ограничений».</string>
+    <string name="btn_battery_optimization">Открыть настройки батареи</string>
 </resources>

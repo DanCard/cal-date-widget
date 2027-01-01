@@ -18,6 +18,7 @@ class DailyWidgetProvider : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         CalendarContentObserverWorker.ensureScheduled(context)
+        MidnightRefreshScheduler.ensureScheduled(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -25,10 +26,14 @@ class DailyWidgetProvider : AppWidgetProvider() {
         if (!WidgetUpdateHelper.hasAnyCalendarWidgets(context)) {
             CalendarContentObserverWorker.cancel(context)
         }
+        if (!WidgetUpdateHelper.hasAnyWidgets(context)) {
+            MidnightRefreshScheduler.cancel(context)
+        }
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         CalendarContentObserverWorker.ensureScheduled(context)
+        MidnightRefreshScheduler.ensureScheduled(context)
         refreshWidgetsAsync(context, appWidgetIds)
     }
 
@@ -56,6 +61,7 @@ class DailyWidgetProvider : AppWidgetProvider() {
             val appWidgetIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DailyWidgetProvider::class.java)
             if (appWidgetIds.isNotEmpty()) {
                 refreshWidgetsAsync(context, appWidgetIds)
+                MidnightRefreshScheduler.scheduleNextMidnight(context)
             }
         }
     }

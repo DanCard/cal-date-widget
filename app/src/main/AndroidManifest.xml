@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".CalApp"
@@ -81,6 +82,16 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="ai.dcar.caldatewidget.WIDGET_CLICK" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".MidnightRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="ai.dcar.caldatewidget.ACTION_MIDNIGHT_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

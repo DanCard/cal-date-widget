@@ -39,6 +39,7 @@ class CalApp : Application() {
 
         if (WorkManager.isInitialized()) {
             CalendarContentObserverWorker.ensureScheduled(this)
+            MidnightRefreshScheduler.ensureScheduled(this)
         }
     }
 

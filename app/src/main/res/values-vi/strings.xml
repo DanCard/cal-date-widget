@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Hiển thị ngày mai sau</string>
     <string name="auto_advance_explanation">Khi hôm nay không còn cuộc họp hay sự kiện nào và đã qua giờ này, tiện ích sẽ tự động chuyển sang hiển thị ngày mai. Biểu tượng cầu vồng 🌈 xuất hiện ở tiêu đề cạnh ngày để bạn biết mình đang xem ngày mai.</string>
     <string name="auto_advance_switch">Tự động chuyển sang ngày mai</string>
+    <string name="battery_optimization_label">Cập nhật nền</string>
+    <string name="battery_optimization_explanation">Nếu tiện ích không tự cập nhật qua đêm, hãy mở Thông tin ứng dụng, nhấn Pin và chọn Không hạn chế.</string>
+    <string name="btn_battery_optimization">Mở cài đặt pin</string>
 </resources>

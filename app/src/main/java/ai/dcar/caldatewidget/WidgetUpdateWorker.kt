@@ -31,6 +31,7 @@ class WidgetUpdateWorker(
         try {
             Log.d("WidgetUpdateWorker", "Running widget refresh for appWidgetId=$appWidgetId type=$type")
             when (type) {
+                "DATE" -> DateWidgetProvider.updateAppWidget(applicationContext, appWidgetManager, appWidgetId)
                 "WEEKLY" -> WidgetUpdateHelper.updateWeeklyWidget(applicationContext, appWidgetManager, appWidgetId)
                 "DAILY" -> WidgetUpdateHelper.updateDailyWidget(applicationContext, appWidgetManager, appWidgetId)
             }

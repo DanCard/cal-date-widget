@@ -18,6 +18,10 @@ import kotlin.concurrent.thread
 
 class BugReportActivity : AppCompatActivity() {
 
+    companion object {
+        internal const val HEADER_SYSTEM_DIAGNOSTICS = "=== SYSTEM DIAGNOSTICS ==="
+    }
+
     private lateinit var binding: ActivityBugReportBinding
     private var diagnosticData: String = ""
     private var logsData: String = ""
@@ -67,6 +71,8 @@ class BugReportActivity : AppCompatActivity() {
         isLoadingData = true
         binding.progressPreview.visibility = View.VISIBLE
         binding.tvPreview.text = getString(R.string.bug_report_loading)
+        binding.btnSubmitReport.isEnabled = false
+        binding.btnCopyReport.isEnabled = false
 
         thread {
             // 1. Gather System & Widget settings info
@@ -79,11 +85,14 @@ class BugReportActivity : AppCompatActivity() {
             val crash = gatherLastCrash()
 
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 diagnosticData = sysInfo
                 logsData = logs
                 lastCrashData = crash
                 isLoadingData = false
                 binding.progressPreview.visibility = View.GONE
+                binding.btnSubmitReport.isEnabled = true
+                binding.btnCopyReport.isEnabled = true
                 updatePreviewText()
             }
         }
@@ -96,7 +105,7 @@ class BugReportActivity : AppCompatActivity() {
 
         val builder = StringBuilder()
         if (binding.switchSystemInfo.isChecked) {
-            builder.append("=== SYSTEM & DIAGNOSTICS ===\n")
+            builder.append(HEADER_SYSTEM_DIAGNOSTICS).append("\n")
             builder.append(diagnosticData)
             builder.append("\n\n")
         }
@@ -233,7 +242,7 @@ class BugReportActivity : AppCompatActivity() {
         builder.append("\n")
 
         if (binding.switchSystemInfo.isChecked) {
-            builder.append("=== SYSTEM & DIAGNOSTICS ===\n")
+            builder.append(HEADER_SYSTEM_DIAGNOSTICS).append("\n")
             builder.append(diagnosticData)
             builder.append("\n")
         }

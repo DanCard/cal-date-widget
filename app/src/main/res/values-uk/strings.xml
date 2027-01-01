@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Показувати завтра після</string>
     <string name="auto_advance_explanation">Коли на сьогодні не залишилося зустрічей чи подій і цей час уже минув, віджет автоматично перемикається на завтра. У заголовку поруч із датою з\'являється значок веселки 🌈, щоб було видно, що показано завтрашній день.</string>
     <string name="auto_advance_switch">Автоматично перемикати на завтра</string>
+    <string name="battery_optimization_label">Фонові оновлення</string>
+    <string name="battery_optimization_explanation">Якщо віджет не оновлюється за ніч, відкрийте «Про програму», натисніть «Акумулятор» і виберіть «Без обмежень».</string>
+    <string name="btn_battery_optimization">Відкрити налаштування батареї</string>
 </resources>

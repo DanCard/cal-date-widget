@@ -9,7 +9,6 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
 import ai.dcar.caldatewidget.databinding.ActivityConfigBinding
@@ -75,21 +74,38 @@ class ConfigActivity : AppCompatActivity() {
         setResult(Activity.RESULT_OK, resultValue)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val appWidgetManager = AppWidgetManager.getInstance(this)
+            DateWidgetProvider.updateAppWidget(this, appWidgetManager, appWidgetId)
+            MidnightRefreshScheduler.ensureScheduled(this)
+            updatePreview()
+        }
+        BatteryOptimizationHelper.updateVisibility(findViewById(R.id.battery_optimization_container))
+    }
+
     private fun setupListeners() {
         // Date Format Spinner
         binding.spinnerDateFormat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (isRestoring) return
-                
-                val selected = parent?.getItemAtPosition(position).toString()
-                if (selected == "Custom") {
+
+                val count = parent?.count ?: return
+                if (isCustomFormatPosition(position, count)) {
                     binding.etCustomFormat.visibility = View.VISIBLE
                     // Don't update settings yet, wait for text input
                 } else {
                     binding.etCustomFormat.visibility = View.GONE
-                    // pushToUndo handled by stateManager
-                    val newSettings = stateManager.currentSettings.copy(dateFormat = selected)
-                    updateSettings(newSettings, pushUndo = true)
+                    val selected = parent.getItemAtPosition(position).toString()
+                    if (selected != stateManager.currentSettings.dateFormat) {
+                        isRestoring = true
+                        binding.etCustomFormat.setText("")
+                        isRestoring = false
+                        // pushToUndo handled by stateManager
+                        val newSettings = stateManager.currentSettings.copy(dateFormat = selected)
+                        updateSettings(newSettings, pushUndo = true)
+                    }
                 }
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -110,6 +126,8 @@ class ConfigActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 if (isRestoring) return
                 val custom = s.toString()
+                if (custom.isEmpty() || custom == stateManager.currentSettings.dateFormat) return
+                stateManager.beginChangeSession()
                 val newSettings = stateManager.currentSettings.copy(dateFormat = custom)
                 stateManager.applySessionChange(newSettings)
                 saveAndBroadcast()
@@ -178,6 +196,11 @@ class ConfigActivity : AppCompatActivity() {
             }
         })
 
+        BatteryOptimizationHelper.bind(
+            findViewById(R.id.battery_optimization_container),
+            findViewById(R.id.btn_battery_optimization)
+        )
+
         binding.btnReportBug.setOnClickListener {
             val intent = Intent(this, BugReportActivity::class.java)
             startActivity(intent)
@@ -206,17 +229,24 @@ class ConfigActivity : AppCompatActivity() {
         updateUndoButton()
     }
 
+    private fun isCustomFormatPosition(position: Int, count: Int): Boolean {
+        return count > 0 && position == count - 1
+    }
+
     private fun updateUIFromSettings(settings: PrefsManager.WidgetSettings) {
-        // Date Format
+        // Date Format (the final item in date_formats is the localized "Custom" option)
         val formats = resources.getStringArray(R.array.date_formats)
-        val index = formats.indexOf(settings.dateFormat)
-        if (index >= 0) {
-            binding.spinnerDateFormat.setSelection(index)
+        val customIndex = formats.lastIndex
+        val presetIndex = (0 until customIndex).indexOfFirst { formats[it] == settings.dateFormat }
+        if (presetIndex >= 0) {
+            binding.spinnerDateFormat.setSelection(presetIndex)
             binding.etCustomFormat.visibility = View.GONE
+            binding.etCustomFormat.setText("")
         } else {
-            binding.spinnerDateFormat.setSelection(formats.indexOf("Custom"))
+            binding.spinnerDateFormat.setSelection(customIndex)
             binding.etCustomFormat.visibility = View.VISIBLE
-            binding.etCustomFormat.setText(settings.dateFormat)
+            val displayedCustom = if (settings.dateFormat == formats[customIndex]) "" else settings.dateFormat
+            binding.etCustomFormat.setText(displayedCustom)
         }
 
         // Colors Preview

@@ -54,4 +54,7 @@
     <string name="auto_advance_label">明日を表示する時刻</string>
     <string name="auto_advance_explanation">今日の会議や予定がすべて終わり、この時刻を過ぎると、ウィジェットは自動的に明日の表示に切り替わります。明日を表示していることがわかるよう、ヘッダーの日付の横に虹のアイコン 🌈 が表示されます。</string>
     <string name="auto_advance_switch">自動的に明日に切り替える</string>
+    <string name="battery_optimization_label">バックグラウンド更新</string>
+    <string name="battery_optimization_explanation">ウィジェットが夜間に更新されない場合は、アプリ情報を開き、「バッテリー」をタップして「制限なし」を選択してください。</string>
+    <string name="btn_battery_optimization">バッテリー設定を開く</string>
 </resources>

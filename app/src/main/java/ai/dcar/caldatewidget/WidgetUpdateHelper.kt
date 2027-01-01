@@ -47,6 +47,29 @@ object WidgetUpdateHelper {
         return weeklyIds.isNotEmpty()
     }
 
+    fun hasAnyWidgets(context: Context): Boolean {
+        val dateIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DateWidgetProvider::class.java)
+        if (dateIds.isNotEmpty()) return true
+        return hasAnyCalendarWidgets(context)
+    }
+
+    fun updateAllDateWidgets(context: Context) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val dateIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DateWidgetProvider::class.java)
+        for (id in dateIds) {
+            try {
+                DateWidgetProvider.updateAppWidget(context, appWidgetManager, id)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating date widget $id", e)
+            }
+        }
+    }
+
+    fun updateAllWidgets(context: Context) {
+        updateAllDateWidgets(context)
+        updateAllCalendarWidgets(context)
+    }
+
     /**
      * Updates all bound Daily and Weekly widgets, optionally updating a specific widget first
      * so the widget the user just interacted with reflects changes with minimal delay.

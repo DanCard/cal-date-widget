@@ -16,8 +16,21 @@ import java.util.Locale
 
 class DateWidgetProvider : AppWidgetProvider() {
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        MidnightRefreshScheduler.ensureScheduled(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        if (!WidgetUpdateHelper.hasAnyWidgets(context)) {
+            MidnightRefreshScheduler.cancel(context)
+        }
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         Log.d("DateWidget", "onUpdate for ${appWidgetIds.size} widgets. Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+        MidnightRefreshScheduler.ensureScheduled(context)
         for (appWidgetId in appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId)
         }
@@ -32,6 +45,7 @@ class DateWidgetProvider : AppWidgetProvider() {
             val appWidgetIds = WidgetRefreshCoordinator.getWidgetIdsForProvider(context, DateWidgetProvider::class.java)
             if (appWidgetIds.isNotEmpty()) {
                 onUpdate(context, appWidgetManager, appWidgetIds)
+                MidnightRefreshScheduler.scheduleNextMidnight(context)
             }
         }
     }

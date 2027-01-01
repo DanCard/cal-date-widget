@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Mostrar mañana a partir de</string>
     <string name="auto_advance_explanation">Cuando ya no quedan reuniones ni eventos hoy y ha pasado esta hora, el widget avanza automáticamente para mostrar mañana. Aparece un icono de arcoíris 🌈 en el encabezado junto a la fecha para que sepas que estás viendo mañana.</string>
     <string name="auto_advance_switch">Avanzar automáticamente a mañana</string>
+    <string name="battery_optimization_label">Actualizaciones en segundo plano</string>
+    <string name="battery_optimization_explanation">Si el widget no se actualiza durante la noche, abre Información de la app, toca Batería y elige Sin restricciones.</string>
+    <string name="btn_battery_optimization">Abrir ajustes de batería</string>
 </resources>

@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Yarını şu saatten sonra göster</string>
     <string name="auto_advance_explanation">Bugün için başka toplantı veya etkinlik kalmadığında ve bu saat geçtiğinde widget otomatik olarak yarını göstermeye geçer. Yarına baktığınızı anlamanız için başlıkta tarihin yanında bir gökkuşağı simgesi 🌈 görünür.</string>
     <string name="auto_advance_switch">Otomatik olarak yarına geç</string>
+    <string name="battery_optimization_label">Arka Plan Güncellemeleri</string>
+    <string name="battery_optimization_explanation">Widget gece güncellenmiyorsa Uygulama Bilgileri\'ni açın, Pil\'e dokunun ve Kısıtlanmamış seçeneğini seçin.</string>
+    <string name="btn_battery_optimization">Pil Ayarlarını Aç</string>
 </resources>

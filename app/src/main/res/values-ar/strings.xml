@@ -54,4 +54,7 @@
     <string name="auto_advance_label">عرض الغد بعد</string>
     <string name="auto_advance_explanation">عندما لا تتبقى اجتماعات أو أحداث لليوم ويكون الوقت قد تجاوز هذا الموعد، ينتقل الويدجت تلقائيًا لعرض الغد. وتظهر أيقونة قوس قزح 🌈 في العنوان بجانب التاريخ لتعرف أنك تنظر إلى الغد.</string>
     <string name="auto_advance_switch">الانتقال التلقائي إلى الغد</string>
+    <string name="battery_optimization_label">التحديثات في الخلفية</string>
+    <string name="battery_optimization_explanation">إذا لم يتحدث الويدجت ليلاً، افتح معلومات التطبيق، واضغط على البطارية، واختر غير مقيد.</string>
+    <string name="btn_battery_optimization">فتح إعدادات البطارية</string>
 </resources>

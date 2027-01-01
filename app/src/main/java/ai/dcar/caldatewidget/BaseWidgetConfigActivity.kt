@@ -157,6 +157,11 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
             onRefreshClicked()
         }
 
+        BatteryOptimizationHelper.bind(
+            findViewById(R.id.battery_optimization_container),
+            findViewById(R.id.btn_battery_optimization)
+        )
+
         findViewById<Button>(R.id.btn_report_bug)?.setOnClickListener {
             val intent = Intent(this, BugReportActivity::class.java)
             startActivity(intent)
@@ -164,6 +169,7 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
 
         observeRefreshState()
         CalendarContentObserverWorker.ensureScheduled(this)
+        MidnightRefreshScheduler.ensureScheduled(this)
         saveSettings()
     }
 
@@ -193,6 +199,7 @@ abstract class BaseWidgetConfigActivity : AppCompatActivity() {
             val appWidgetManager = AppWidgetManager.getInstance(this)
             updateWidget(appWidgetManager, appWidgetId)
         }
+        BatteryOptimizationHelper.updateVisibility(findViewById(R.id.battery_optimization_container))
     }
 
     private fun updateColorPreviews(text: View, shadow: View, startColor: View, startShadow: View) {

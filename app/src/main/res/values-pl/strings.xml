@@ -54,4 +54,7 @@
     <string name="auto_advance_label">Pokaż jutro po</string>
     <string name="auto_advance_explanation">Gdy na dziś nie zostało już żadnych spotkań ani wydarzeń, a ta godzina minęła, widżet automatycznie przełącza się na jutro. W nagłówku obok daty pojawia się ikona tęczy 🌈, abyś wiedział, że patrzysz na jutro.</string>
     <string name="auto_advance_switch">Automatycznie przełączaj na jutro</string>
+    <string name="battery_optimization_label">Aktualizacje w tle</string>
+    <string name="battery_optimization_explanation">Jeśli widżet nie aktualizuje się w nocy, otwórz Informacje o aplikacji, dotknij Bateria i wybierz Bez ograniczeń.</string>
+    <string name="btn_battery_optimization">Otwórz ustawienia baterii</string>
 </resources>

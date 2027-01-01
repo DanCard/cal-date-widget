@@ -54,4 +54,7 @@
     <string name="auto_advance_label">इसके बाद कल दिखाएँ</string>
     <string name="auto_advance_explanation">जब आज कोई मीटिंग या इवेंट बाकी न हो और यह समय बीत चुका हो, तो विजेट अपने-आप कल दिखाने लगता है। हेडर में तारीख के पास इंद्रधनुष आइकन 🌈 दिखता है, ताकि आपको पता चले कि आप कल का दिन देख रहे हैं।</string>
     <string name="auto_advance_switch">अपने-आप कल पर जाएँ</string>
+    <string name="battery_optimization_label">बैकग्राउंड अपडेट</string>
+    <string name="battery_optimization_explanation">यदि विजेट रात में अपडेट नहीं होता है, तो ऐप जानकारी खोलें, बैटरी पर टैप करें और अप्रतिबंधित चुनें।</string>
+    <string name="btn_battery_optimization">बैटरी सेटिंग्स खोलें</string>
 </resources>

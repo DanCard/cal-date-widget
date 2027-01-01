@@ -212,6 +212,8 @@
             android:max="255"
             android:progress="0"/>
 
+        <include layout="@layout/view_battery_optimization" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_report_bug"
             style="@style/Widget.MaterialComponents.Button"
